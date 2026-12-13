@@ -1,0 +1,11 @@
+node_modules
+.next
+data
+dist-scripts
+public/monaco
+test-results
+playwright-report
+.env
+.env.*
+infra/judge0.conf
+.git

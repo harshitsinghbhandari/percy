@@ -1,0 +1,24 @@
+# Local dev only: Judge0 on 127.0.0.1:2358. Needs a cgroup v1 host; on macOS Docker Desktop
+# (cgroup v2) submissions may fail, in which case use RUNNER=local for development.
+services:
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    platform: linux/amd64
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    ports: ["127.0.0.1:2358:2358"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    platform: linux/amd64
+    command: ["./scripts/workers"]
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+  judge0-db:
+    image: postgres:16.2
+    env_file: judge0.conf
+  judge0-redis:
+    image: redis:7.2.4
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    env_file: judge0.conf

@@ -1,0 +1,8 @@
+public/monaco
+dist-scripts
+db/migrations
+pnpm-lock.yaml
+data
+test-results
+playwright-report
+.next

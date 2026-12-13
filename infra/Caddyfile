@@ -1,0 +1,5 @@
+percy.hsbhandari.dev {
+	encode zstd gzip
+	# Caddy replaces any client-sent X-Forwarded-For, so the app's per-IP limits see the real IP.
+	reverse_proxy app:3000
+}

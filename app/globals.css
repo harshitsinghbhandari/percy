@@ -1,26 +1,162 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Light/dark follows the system setting. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-outfit);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-pass: var(--pass);
+  --color-pass-deep: var(--pass-deep);
+  --color-pass-soft: var(--pass-soft);
+  --color-fail: var(--fail);
+  --color-fail-soft: var(--fail-soft);
+  --color-tested: var(--tested);
+  --color-tested-soft: var(--tested-soft);
+  --color-chart-1: var(--primary);
+  --color-chart-2: var(--tested);
+  /* Shape rule: cards 3xl, buttons 2xl, inputs xl, chips full. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.8rem;
+  --background: oklch(0.982 0.005 255);
+  --foreground: oklch(0.21 0.025 262);
+  --card: oklch(0.998 0.002 255);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.56 0.21 262);
+  --primary-deep: oklch(0.43 0.19 263);
+  --primary-foreground: oklch(0.99 0.005 255);
+  --secondary: oklch(0.95 0.012 258);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.955 0.008 258);
+  --muted-foreground: oklch(0.47 0.025 262);
+  --accent: oklch(0.94 0.035 262);
+  --accent-foreground: oklch(0.36 0.15 263);
+  --destructive: oklch(0.58 0.21 27);
+  --border: oklch(0.9 0.012 258);
+  --input: oklch(0.88 0.014 258);
+  --ring: oklch(0.56 0.21 262);
+  --pass: oklch(0.66 0.17 152);
+  --pass-deep: oklch(0.5 0.14 152);
+  --pass-soft: oklch(0.95 0.05 152);
+  --fail: oklch(0.6 0.2 27);
+  --fail-soft: oklch(0.95 0.035 27);
+  --tested: oklch(0.68 0.17 55);
+  --tested-soft: oklch(0.96 0.05 80);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: oklch(0.17 0.016 262);
+    --foreground: oklch(0.95 0.008 258);
+    --card: oklch(0.215 0.02 262);
+    --primary: oklch(0.66 0.18 262);
+    --primary-deep: oklch(0.48 0.17 263);
+    --primary-foreground: oklch(0.16 0.02 262);
+    --secondary: oklch(0.27 0.022 262);
+    --muted: oklch(0.25 0.02 262);
+    --muted-foreground: oklch(0.72 0.02 258);
+    --accent: oklch(0.3 0.06 262);
+    --accent-foreground: oklch(0.88 0.06 262);
+    --destructive: oklch(0.68 0.19 25);
+    --border: oklch(0.3 0.02 262);
+    --input: oklch(0.34 0.022 262);
+    --ring: oklch(0.66 0.18 262);
+    --pass: oklch(0.72 0.16 152);
+    --pass-deep: oklch(0.5 0.13 152);
+    --pass-soft: oklch(0.3 0.06 152);
+    --fail: oklch(0.68 0.18 25);
+    --fail-soft: oklch(0.3 0.06 25);
+    --tested: oklch(0.68 0.16 55);
+    --tested-soft: oklch(0.32 0.06 75);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Markdown inside question prompts and explanations. */
+.prose-percy {
+  @apply text-[15px] leading-relaxed;
+}
+.prose-percy h1,
+.prose-percy h2,
+.prose-percy h3 {
+  @apply mt-4 mb-2 font-semibold;
+}
+.prose-percy p {
+  @apply my-2;
+}
+.prose-percy ul,
+.prose-percy ol {
+  @apply my-2 pl-5;
+}
+.prose-percy ul {
+  @apply list-disc;
+}
+.prose-percy ol {
+  @apply list-decimal;
+}
+.prose-percy code {
+  @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px];
+}
+.prose-percy pre {
+  @apply my-3 overflow-x-auto rounded-xl bg-muted p-4;
+}
+.prose-percy pre code {
+  @apply bg-transparent p-0;
+}
+.prose-percy strong {
+  @apply font-semibold;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }

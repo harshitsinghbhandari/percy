@@ -1,0 +1,72 @@
+# Production stack on the EC2 box: Caddy (HTTPS) -> app -> Judge0 (private).
+# Lives in /opt/percy next to .env, judge0.conf and Caddyfile. See README "Deploy".
+name: percy
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    networks: [web]
+
+  app:
+    image: percy-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: /app/data/percy.db
+      JUDGE0_URL: http://judge0-server:2358
+    volumes: ["./data:/app/data"]
+    depends_on: [judge0-server]
+    networks: [web, judge0]
+    mem_limit: 1g
+
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    restart: unless-stopped
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+    # No published ports: only reachable from the app on the internal network.
+    networks: [judge0]
+    mem_limit: 1g
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    restart: unless-stopped
+    command: ["./scripts/workers"]
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+    networks: [judge0]
+    mem_limit: 1g
+
+  judge0-db:
+    image: postgres:16.2
+    restart: unless-stopped
+    env_file: judge0.conf
+    volumes: ["judge0_pg:/var/lib/postgresql/data/"]
+    networks: [judge0]
+
+  judge0-redis:
+    image: redis:7.2.4
+    restart: unless-stopped
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    env_file: judge0.conf
+    networks: [judge0]
+
+networks:
+  web: {}
+  # internal: no route to or from the internet. Submitted code can't call out, and nothing can reach Judge0.
+  judge0:
+    internal: true
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
+  judge0_pg: {}

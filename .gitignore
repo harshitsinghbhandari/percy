@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# percy
+/public/monaco
+/data
+*.db
+*.db-wal
+*.db-shm
+infra/judge0.conf
+.env
+.env.*
+!.env.example
+/test-results
+/playwright-report
+/dist-scripts

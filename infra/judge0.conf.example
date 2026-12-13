@@ -1,0 +1,27 @@
+# Judge0 CE 1.13.1 config. Copy to judge0.conf and fill the secrets (never commit judge0.conf).
+# Defaults for anything not listed come from the Judge0 image.
+
+# Auth: the app sends this token in X-Auth-Token on every request.
+AUTHN_HEADER=X-Auth-Token
+AUTHN_TOKEN=change-me-judge0-token
+
+# Sandbox limits (Percy also sends per-submission limits).
+CPU_TIME_LIMIT=2
+WALL_TIME_LIMIT=5
+MEMORY_LIMIT=131072
+MAX_CPU_TIME_LIMIT=5
+MAX_WALL_TIME_LIMIT=10
+MAX_MEMORY_LIMIT=262144
+ENABLE_NETWORK=false
+ALLOW_ENABLE_NETWORK=false
+ENABLE_WAIT_RESULT=true
+ENABLE_BATCHED_SUBMISSIONS=true
+MAX_QUEUE_SIZE=200
+COUNT=2
+
+REDIS_HOST=judge0-redis
+REDIS_PASSWORD=change-me-redis
+POSTGRES_HOST=judge0-db
+POSTGRES_DB=judge0
+POSTGRES_USER=judge0
+POSTGRES_PASSWORD=change-me-postgres
