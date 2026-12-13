@@ -1,7 +1,8 @@
-# Judge0 CE 1.13.1 config. Copy to judge0.conf and fill the secrets (never commit judge0.conf).
-# Defaults for anything not listed come from the Judge0 image.
+# Judge0 CE 1.13.1 config, for the Judge0 VM and for local dev. Copy to judge0.conf and fill the
+# secrets (never commit judge0.conf). Defaults for anything not listed come from the Judge0 image.
+# Generate each secret with: openssl rand -hex 32   (hex avoids characters that break the DB URL)
 
-# Auth: the app sends this token in X-Auth-Token on every request.
+# Auth: the app sends this token in X-Auth-Token on every request (JUDGE0_AUTH_TOKEN in the hub's .env).
 AUTHN_HEADER=X-Auth-Token
 AUTHN_TOKEN=change-me-judge0-token
 
@@ -12,12 +13,14 @@ MEMORY_LIMIT=131072
 MAX_CPU_TIME_LIMIT=5
 MAX_WALL_TIME_LIMIT=10
 MAX_MEMORY_LIMIT=262144
+# Submitted code never gets network access, and a request can't turn it on.
 ENABLE_NETWORK=false
 ALLOW_ENABLE_NETWORK=false
 ENABLE_WAIT_RESULT=true
 ENABLE_BATCHED_SUBMISSIONS=true
 MAX_QUEUE_SIZE=200
-COUNT=2
+# Worker processes. 1 fits a t3.small (2 GB); 2 on a t3.medium.
+COUNT=1
 
 REDIS_HOST=judge0-redis
 REDIS_PASSWORD=change-me-redis

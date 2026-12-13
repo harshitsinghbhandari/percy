@@ -54,7 +54,7 @@ export default function AboutPage() {
 
       <h2 className="mt-16 text-3xl font-bold tracking-tight">Architecture</h2>
       <p className="mt-2 max-w-[70ch] text-muted-foreground">
-        One small server. The code runner is never exposed to the internet, and your own AI key never touches it.
+        Two small servers. The code runner has no public IP and only accepts the app, and your own AI key never touches either.
       </p>
       <div className="mt-8 grid items-center gap-4 lg:grid-cols-[1fr_auto_1.3fr_auto_1fr]" data-testid="architecture">
         <div className="flex flex-col gap-4">
@@ -68,12 +68,12 @@ export default function AboutPage() {
         <ArrowRight className="mx-auto hidden size-8 text-muted-foreground lg:block" />
         <ArrowDown className="mx-auto size-8 text-muted-foreground lg:hidden" />
         <div className="flex flex-col gap-4 rounded-[2rem] border-2 border-dashed border-border p-4">
-          <div className="text-sm font-semibold text-muted-foreground">EC2 t3.medium, Docker Compose</div>
-          <Box title="Caddy">HTTPS for percy.hsbhandari.dev, the only public entry point.</Box>
+          <div className="text-sm font-semibold text-muted-foreground">AWS EC2: hub VM + private Judge0 VM</div>
+          <Box title="Caddy (hub)">HTTPS for percy.hsbhandari.dev, the only public entry point.</Box>
           <Box title="Next.js app" tone="primary">
             Pages and API routes. Grading, readiness, rate limits, the free-tier proxy with a $1/day cap. SQLite via Drizzle.
           </Box>
-          <Box title="Judge0 CE (private network)" tone="tested">
+          <Box title="Judge0 CE (private VM)" tone="tested">
             Compiles and runs C++ with 2s CPU, 128 MB memory, no network. Reached only through runCode().
           </Box>
         </div>

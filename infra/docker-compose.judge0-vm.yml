@@ -1,0 +1,51 @@
+# Judge0 CE 1.13.1 on the private Judge0 VM, in /opt/judge0 as docker-compose.yml next to judge0.conf.
+# Port 2358 is published on the host, so the security group is what keeps it private:
+# allow 2358 only from the hub's private IP, and give the VM no public IP after setup.
+# (Docker-published ports bypass the host firewall, so do not rely on ufw here.)
+name: judge0
+
+services:
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    restart: unless-stopped
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    ports: ["2358:2358"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+    networks: [edge, judge0]
+    mem_limit: 1g
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    restart: unless-stopped
+    command: ["./scripts/workers"]
+    volumes: ["./judge0.conf:/judge0.conf:ro"]
+    privileged: true
+    depends_on: [judge0-db, judge0-redis]
+    # Workers run submitted code: internal network only, no route to the internet.
+    networks: [judge0]
+    mem_limit: 1g
+
+  judge0-db:
+    image: postgres:16.2
+    restart: unless-stopped
+    env_file: judge0.conf
+    volumes: ["judge0_pg:/var/lib/postgresql/data/"]
+    networks: [judge0]
+
+  judge0-redis:
+    image: redis:7.2.4
+    restart: unless-stopped
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    env_file: judge0.conf
+    networks: [judge0]
+
+networks:
+  # Only the API server is on this one, so its port can be published.
+  edge: {}
+  # internal: no route to or from the internet. Submitted code can't call out.
+  judge0:
+    internal: true
+
+volumes:
+  judge0_pg: {}
