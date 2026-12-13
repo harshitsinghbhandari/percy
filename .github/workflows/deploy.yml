@@ -14,7 +14,9 @@ jobs:
 
   deploy:
     needs: test
-    runs-on: ubuntu-24.04
+    # The hub is arm64 (t4g), so build natively on an arm64 runner.
+    # If this runner is unavailable, use ubuntu-24.04 plus docker/setup-qemu-action@v3 (slower).
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
       - name: Build image
         run: |
           printf '%s' "${{ secrets.SENTRY_AUTH_TOKEN }}" > /tmp/sentry_auth_token
-          docker buildx build --platform linux/amd64 --load -t percy-app:latest -t percy-app:${{ github.sha }} \
+          docker buildx build --platform linux/arm64 --load -t percy-app:latest -t percy-app:${{ github.sha }} \
             --secret id=sentry_auth_token,src=/tmp/sentry_auth_token \
             --build-arg NEXT_PUBLIC_SENTRY_DSN="${{ secrets.NEXT_PUBLIC_SENTRY_DSN }}" \
             --build-arg SENTRY_ORG="${{ secrets.SENTRY_ORG }}" \
@@ -31,14 +33,14 @@ jobs:
           rm -f /tmp/sentry_auth_token
           docker save percy-app:latest | gzip > percy-app.tar.gz
 
-      - name: Ship to EC2 and restart
+      - name: Ship to the hub and restart
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
           install -m 600 /dev/null ~/.ssh_key && printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh_key
-          SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new ubuntu@$EC2_HOST"
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new percy-app.tar.gz infra/docker-compose.yml infra/Caddyfile infra/backup.sh "ubuntu@$EC2_HOST:/opt/percy/"
+          SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new ec2-user@$EC2_HOST"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new percy-app.tar.gz infra/docker-compose.yml infra/backup.sh "ec2-user@$EC2_HOST:/opt/percy/"
           $SSH 'set -e
             cd /opt/percy
             gunzip -c percy-app.tar.gz | docker load

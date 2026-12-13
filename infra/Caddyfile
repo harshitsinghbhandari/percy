@@ -1,5 +1,8 @@
+# Site block for percy.hsbhandari.dev. Add it to the hub's existing Caddy config, then reload Caddy.
+# Percy does not run its own Caddy. If the hub's Caddy runs in a container, use
+# `reverse_proxy percy-app-1:3000` instead (see README "Deploy").
 percy.hsbhandari.dev {
 	encode zstd gzip
 	# Caddy replaces any client-sent X-Forwarded-For, so the app's per-IP limits see the real IP.
-	reverse_proxy app:3000
+	reverse_proxy 127.0.0.1:3000
 }

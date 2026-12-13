@@ -41,7 +41,7 @@ export function mapJudge0(r: Judge0Response, limits: Limits): RunResult {
 }
 
 export const judge0Runner: Runner = async (lang, code, stdin, limits) => {
-  const url = process.env.JUDGE0_URL ?? "http://judge0-server:2358";
+  const url = process.env.JUDGE0_URL ?? "http://127.0.0.1:2358";
   const res = await fetch(`${url}/submissions?base64_encoded=true&wait=true`, {
     method: "POST",
     headers: {
